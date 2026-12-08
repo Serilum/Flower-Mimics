@@ -6,7 +6,7 @@ logoFile="icon.png"
 
 [[mods]]
 modId="flowermimics"
-version="2.5"
+version="2.6"
 displayName="Flower Mimics"
 displayURL="https://serilum.com/mod/flower-mimics"
 authors="Serilum"
@@ -23,7 +23,7 @@ If you would like to contribute too, check out https://serilum.com/donate Apprec
     modId="collective"
     type="required"
     mandatory=true
-    versionRange="[8.84,)"
+    versionRange="[8.88,)"
     ordering="NONE"
     side="BOTH"
 

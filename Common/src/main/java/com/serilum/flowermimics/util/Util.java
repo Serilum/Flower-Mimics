@@ -6,7 +6,7 @@ import com.serilum.flowermimics.data.MimicData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -81,14 +81,12 @@ public class Util {
 		MutableComponent mimicNameComponent = flowerBlock.getName().append(" Mimic");
 		mimic.setCustomName(mimicNameComponent.withStyle(ChatFormatting.GOLD));
 
-		if (ConfigHandler.removeFlowerBlockOnMimicSpawn) {
-			Identifier resourceLocation = level.registryAccess().lookupOrThrow(BuiltInRegistries.BLOCK.key()).getKey(flowerBlock);
+		Identifier resourceLocation = level.registryAccess().lookupOrThrow(Registries.BLOCK).getKey(flowerBlock);
+		mimic.addTag(Reference.MOD_ID + ".flower." + resourceLocation);
 
-			mimic.addTag(Reference.MOD_ID + ".flower." + resourceLocation);
+		if (ConfigHandler.removeFlowerBlockOnMimicSpawn) {
 			mimic.addTag(Reference.MOD_ID + ".location." + flowerPos.getX() + "," + flowerPos.getY() + "," + flowerPos.getZ());
-		}
 
-		if (ConfigHandler.removeFlowerBlockOnMimicSpawn) {
 			if (flowerBlock instanceof TallFlowerBlock) {
 				level.setBlock(flowerPos.immutable().above(), Blocks.AIR.defaultBlockState(), 3);
 			}
@@ -102,95 +100,89 @@ public class Util {
 		level.addFreshEntity(mimic);
 	}
 
-	public static void dropMimicItems(Level level, Vec3 mimicVec, String flowerTag) {
-		dropMimicItems(level, mimicVec, flowerTag, false);
+	public static Block getFlowerBlockFromTag(Level level, String flowerTag) {
+		String flowerTagPrefix = Reference.MOD_ID + ".flower.";
+		if (!flowerTag.startsWith(flowerTagPrefix)) {
+			return null;
+		}
+
+		Identifier flowerBlockIdentifier = Identifier.tryParse(flowerTag.substring(flowerTagPrefix.length()));
+		if (flowerBlockIdentifier == null) {
+			return null;
+		}
+
+		Optional<Holder.Reference<Block>> flowerBlockOptionalReference = level.registryAccess().lookupOrThrow(Registries.BLOCK).get(flowerBlockIdentifier);
+		if (flowerBlockOptionalReference.isEmpty()) {
+			return null;
+		}
+
+		return flowerBlockOptionalReference.get().value();
 	}
-	public static void dropMimicItems(Level level, Vec3 mimicVec, String flowerTag, boolean flowerOnly) {
-		String flowerBlockRlString = flowerTag.split(".flower.")[1];
 
-		Identifier flowerBlockIdentifier = Identifier.parse(flowerBlockRlString);
-
-		Optional<Holder.Reference<Block>> flowerBlockOptionalReference = level.registryAccess().lookupOrThrow(BuiltInRegistries.BLOCK.key()).get(flowerBlockIdentifier);
-		if (flowerBlockOptionalReference.isPresent()) {
-			Block flowerBlock = flowerBlockOptionalReference.get().value();
-			if (ConfigHandler.dropExtraItemsOnMimicDeath && !flowerOnly) {
-				ItemStack mimicItemDropStack = MimicData.getFlowerMimicDrop(flowerBlock);
-				if (!mimicItemDropStack.getItem().equals(Items.AIR)) {
-					level.addFreshEntity(new ItemEntity(level, mimicVec.x, mimicVec.y + 1, mimicVec.z, mimicItemDropStack));
-				}
+	public static void dropMimicItems(Level level, Vec3 mimicVec, Block flowerBlock, boolean flowerWasRemoved) {
+		if (ConfigHandler.dropExtraItemsOnMimicDeath) {
+			ItemStack mimicItemDropStack = MimicData.getFlowerMimicDrop(flowerBlock);
+			if (!mimicItemDropStack.getItem().equals(Items.AIR)) {
+				level.addFreshEntity(new ItemEntity(level, mimicVec.x, mimicVec.y + 1, mimicVec.z, mimicItemDropStack));
 			}
+		}
 
-			if (ConfigHandler.dropFlowerItemOnMimicDeath) {
-				ItemStack flowerItemStack = new ItemStack(flowerBlock, 1);
-				level.addFreshEntity(new ItemEntity(level, mimicVec.x, mimicVec.y+1, mimicVec.z, flowerItemStack));
+		if (ConfigHandler.dropFlowerItemOnMimicDeath && flowerWasRemoved) {
+			ItemStack flowerItemStack = new ItemStack(flowerBlock, 1);
+			level.addFreshEntity(new ItemEntity(level, mimicVec.x, mimicVec.y+1, mimicVec.z, flowerItemStack));
+		}
+	}
+
+	public static void placeFlowerBlockOnMimicDeath(Level level, Vec3 mimicVec, Block flowerBlock, String locationTag) {
+		if (ConfigHandler.placeFlowerBlockWhereMimicDies) {
+			placeFlowerBlock(level, BlockPos.containing(mimicVec), flowerBlock);
+		}
+
+		if (ConfigHandler.replaceOriginalFlowerBlockOnMimicDeath) {
+			BlockPos mimicSpawnBlockPos = getBlockPosFromLocationTag(locationTag);
+			if (mimicSpawnBlockPos != null) {
+				placeFlowerBlock(level, mimicSpawnBlockPos, flowerBlock);
 			}
 		}
 	}
 
-	public static void placeFlowerBlockOnMimicDeath(Level level, Vec3 mimicVec, String flowerTag, String locationTag) {
-		BlockPos mimicPos = BlockPos.containing(mimicVec);
-		String flowerBlockRlString = flowerTag.split(".flower.")[1];
-
-		Identifier flowerBlockIdentifier = Identifier.parse(flowerBlockRlString);
-		Optional<Holder.Reference<Block>> flowerBlockOptionalReference = level.registryAccess().lookupOrThrow(BuiltInRegistries.BLOCK.key()).get(flowerBlockIdentifier);
-
-		boolean flowerPlaced = false;
-
-		if (flowerBlockOptionalReference.isPresent()) {
-			Block flowerBlock = flowerBlockOptionalReference.get().value();
-			if (ConfigHandler.placeFlowerBlockWhereMimicDies) {
-				if (level.getBlockState(mimicPos).getBlock().equals(Blocks.AIR)) {
-					flowersChecked.get(level).add(mimicPos.immutable());
-					flowerIsAMimic.get(level).remove(mimicPos);
-
-					BlockState flowerBlockState = flowerBlock.defaultBlockState();
-					if (flowerBlock instanceof TallFlowerBlock) {
-						TallFlowerBlock.placeAt(level, flowerBlockState, mimicPos, 3);
-					}
-					else {
-						level.setBlock(mimicPos, flowerBlockState, 3);
-					}
-
-					if (ConfigHandler.showLightningOnFlowerBlockReturn) {
-						spawnLightning(level, mimicPos, null);
-					}
-
-					flowerPlaced = true;
-				}
-			}
-
-			if (ConfigHandler.replaceOriginalFlowerBlockOnMimicDeath && !locationTag.isEmpty()) {
-				String rawCoordinates = locationTag.split(".location.")[1];
-				String[] cSpl = rawCoordinates.split(",");
-
-				try {
-					BlockPos mimicSpawnBlockPos = new BlockPos(Integer.parseInt(cSpl[0]), Integer.parseInt(cSpl[1]), Integer.parseInt(cSpl[2]));
-
-					if (level.getBlockState(mimicSpawnBlockPos).getBlock().equals(Blocks.AIR)) {
-						flowersChecked.get(level).add(mimicSpawnBlockPos.immutable());
-						flowerIsAMimic.get(level).remove(mimicSpawnBlockPos);
-
-						BlockState flowerBlockState = flowerBlock.defaultBlockState();
-						if (flowerBlock instanceof TallFlowerBlock) {
-							TallFlowerBlock.placeAt(level, flowerBlockState, mimicSpawnBlockPos, 3);
-						}
-						else {
-							level.setBlock(mimicSpawnBlockPos, flowerBlockState, 3);
-						}
-
-						if (ConfigHandler.showLightningOnFlowerBlockReturn) {
-							spawnLightning(level, mimicSpawnBlockPos, null);
-						}
-
-						flowerPlaced = true;
-					}
-				} catch (NumberFormatException ignored) {
-				}
-			}
+	public static BlockPos getBlockPosFromLocationTag(String locationTag) {
+		String locationTagPrefix = Reference.MOD_ID + ".location.";
+		if (!locationTag.startsWith(locationTagPrefix)) {
+			return null;
 		}
 
-		if (!flowerPlaced) {
-			dropMimicItems(level, mimicVec, flowerTag, true);
+		String[] coordinates = locationTag.substring(locationTagPrefix.length()).split(",");
+		if (coordinates.length != 3) {
+			return null;
+		}
+
+		try {
+			return new BlockPos(Integer.parseInt(coordinates[0]), Integer.parseInt(coordinates[1]), Integer.parseInt(coordinates[2]));
+		}
+		catch (NumberFormatException ignored) {
+			return null;
+		}
+	}
+
+	public static void placeFlowerBlock(Level level, BlockPos pos, Block flowerBlock) {
+		if (!level.getBlockState(pos).getBlock().equals(Blocks.AIR)) {
+			return;
+		}
+
+		HashMapFunctions.computeIfAbsent(flowersChecked, level, k -> new ArrayList<>()).add(pos.immutable());
+		HashMapFunctions.computeIfAbsent(flowerIsAMimic, level, k -> new ArrayList<>()).remove(pos);
+
+		BlockState flowerBlockState = flowerBlock.defaultBlockState();
+		if (flowerBlock instanceof TallFlowerBlock) {
+			TallFlowerBlock.placeAt(level, flowerBlockState, pos, 3);
+		}
+		else {
+			level.setBlock(pos, flowerBlockState, 3);
+		}
+
+		if (ConfigHandler.showLightningOnFlowerBlockReturn) {
+			spawnLightning(level, pos, null);
 		}
 	}
 

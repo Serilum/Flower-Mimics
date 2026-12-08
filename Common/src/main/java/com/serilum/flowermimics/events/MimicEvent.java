@@ -106,12 +106,14 @@ public class MimicEvent {
 		}
 
 		Vec3 mimicVec = entity.position();
-		if (ConfigHandler.dropExtraItemsOnMimicDeath || ConfigHandler.dropFlowerItemOnMimicDeath) {
-			Util.dropMimicItems(level, mimicVec, flowerTag);
-		}
+		Block flowerBlock = Util.getFlowerBlockFromTag(level, flowerTag);
+		if (flowerBlock != null) {
+			boolean flowerWasRemoved = !locationTag.isEmpty();
+			Util.dropMimicItems(level, mimicVec, flowerBlock, flowerWasRemoved);
 
-		if (ConfigHandler.replaceOriginalFlowerBlockOnMimicDeath || ConfigHandler.placeFlowerBlockWhereMimicDies) {
-			Util.placeFlowerBlockOnMimicDeath(level, mimicVec, flowerTag, locationTag);
+			if (flowerWasRemoved) {
+				Util.placeFlowerBlockOnMimicDeath(level, mimicVec, flowerBlock, locationTag);
+			}
 		}
 
 		int extraExperience = ConfigHandler.extraExperienceOnMimicDeath;

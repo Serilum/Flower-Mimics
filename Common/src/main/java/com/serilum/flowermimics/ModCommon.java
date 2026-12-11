@@ -1,7 +1,7 @@
 package com.serilum.flowermimics;
 
-import com.natamus.collective.config.DuskConfigCustomFile;
-import com.natamus.collective.globalcallbacks.GlobalCropCallback;
+import com.serilum.collective.config.DuskConfigCustomFile;
+import com.serilum.collective.globalcallbacks.GlobalCropCallback;
 import com.serilum.flowermimics.config.ConfigHandler;
 import com.serilum.flowermimics.data.MimicData;
 import com.serilum.flowermimics.events.MimicEvent;

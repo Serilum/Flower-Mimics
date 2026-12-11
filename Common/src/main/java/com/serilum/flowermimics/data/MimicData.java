@@ -2,8 +2,8 @@ package com.serilum.flowermimics.data;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Pair;
-import com.natamus.collective.functions.DataFunctions;
-import com.natamus.collective.functions.ItemFunctions;
+import com.serilum.collective.functions.DataFunctions;
+import com.serilum.collective.functions.ItemFunctions;
 import com.serilum.flowermimics.util.Reference;
 import com.serilum.flowermimics.util.Util;
 import net.minecraft.core.Holder;

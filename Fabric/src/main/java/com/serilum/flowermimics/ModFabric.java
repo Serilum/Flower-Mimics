@@ -1,10 +1,10 @@
 package com.serilum.flowermimics;
 
-import com.natamus.collective.check.RegisterMod;
-import com.natamus.collective.check.ShouldLoadCheck;
-import com.natamus.collective.fabric.callbacks.CollectiveBlockEvents;
-import com.natamus.collective.fabric.callbacks.CollectiveEntityEvents;
-import com.natamus.collective.fabric.callbacks.CollectivePlayerEvents;
+import com.serilum.collective.check.RegisterMod;
+import com.serilum.collective.check.ShouldLoadCheck;
+import com.serilum.collective.fabric.callbacks.CollectiveBlockEvents;
+import com.serilum.collective.fabric.callbacks.CollectiveEntityEvents;
+import com.serilum.collective.fabric.callbacks.CollectivePlayerEvents;
 import com.serilum.flowermimics.events.MimicEvent;
 import com.serilum.flowermimics.util.Reference;
 import net.fabricmc.api.ModInitializer;

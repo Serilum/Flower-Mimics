@@ -1,6 +1,6 @@
 package com.serilum.flowermimics.util;
 
-import com.natamus.collective.functions.HashMapFunctions;
+import com.serilum.collective.functions.HashMapFunctions;
 import com.serilum.flowermimics.config.ConfigHandler;
 import com.serilum.flowermimics.data.MimicData;
 import net.minecraft.ChatFormatting;

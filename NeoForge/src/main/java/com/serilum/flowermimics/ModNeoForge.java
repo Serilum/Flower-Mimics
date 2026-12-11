@@ -1,7 +1,7 @@
 package com.serilum.flowermimics;
 
-import com.natamus.collective.check.RegisterMod;
-import com.natamus.collective.check.ShouldLoadCheck;
+import com.serilum.collective.check.RegisterMod;
+import com.serilum.collective.check.ShouldLoadCheck;
 import com.serilum.flowermimics.neoforge.config.IntegrateNeoForgeConfig;
 import com.serilum.flowermimics.neoforge.events.NeoForgeMimicEvent;
 import com.serilum.flowermimics.util.Reference;

@@ -1,7 +1,7 @@
 package com.serilum.flowermimics.events;
 
-import com.natamus.collective.functions.CompareBlockFunctions;
-import com.natamus.collective.functions.HashMapFunctions;
+import com.serilum.collective.functions.CompareBlockFunctions;
+import com.serilum.collective.functions.HashMapFunctions;
 import com.serilum.flowermimics.config.ConfigHandler;
 import com.serilum.flowermimics.data.MimicData;
 import com.serilum.flowermimics.util.Reference;
